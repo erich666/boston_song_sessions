@@ -17,14 +17,19 @@ import argparse
 import datetime as dt
 import html
 import re
+import shutil
 import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import json
+
 import icalendar
 import recurring_ical_events
+
+import geocode
 
 CAL_ID = "09hkl5nchk4svl5diespjlpq0o@group.calendar.google.com"
 ICS_URL = ("https://calendar.google.com/calendar/ical/"
@@ -192,7 +197,7 @@ def preview(text, limit=220):
     return flat[:limit].rsplit(" ", 1)[0] + "…"
 
 
-def render_event(ev):
+def render_event(ev, i, place):
     title = esc(ev["title"])
     main = ev["links"][0] if ev["links"] else None
     head = f'<a class="title" href="{esc(main)}">{title}</a>' if main else f'<span class="title">{title}</span>'
@@ -221,7 +226,10 @@ def render_event(ev):
                         f'<span class="more">more</span></summary>{linkify(d)}</details>')
 
     search = esc(" ".join([ev["title"], ev["location"], ev["desc"]]).lower())
-    return f'<li data-s="{search}">' + "\n".join(bits) + "</li>"
+    attrs = f'id="e{i}" data-s="{search}" data-d="{esc(ev["start"].strftime("%a %b ") + str(ev["start"].day))}"'
+    if place is not None:
+        attrs += f' data-p="{place}"'
+    return f'<li {attrs}>' + "\n".join(bits) + "</li>"
 
 
 PAGE = """<!DOCTYPE html>
@@ -261,13 +269,26 @@ details.desc[open] summary .pv{{display:none}}
 details.desc[open] .more::after{{content:" (less)"}}
 details.desc[open] .more{{display:block}}
 .hidden{{display:none}}
+.controls button{{font:13px system-ui,sans-serif;padding:2px 10px;margin-left:.6rem;border:1px solid #b9c9cf;border-radius:4px;background:#fff;color:#1f4a5a;cursor:pointer}}
+.controls button:hover{{background:#eef4f6}}
+.views{{margin:.6rem 0 0;font:13px system-ui,sans-serif}}
+.views button{{font:13px system-ui,sans-serif;padding:2px 10px;margin-right:.3rem;border:1px solid #b9c9cf;border-radius:4px;background:#fff;color:#1f4a5a;cursor:pointer}}
+.views button:hover{{background:#eef4f6}}
+#map{{height:24rem;margin:.4rem 0 .2rem;border:1px solid #b9c9cf;border-radius:6px;background:#eef4f6}}
+.mapnote{{font:12px system-ui,sans-serif;color:#888;margin:0 0 .5rem}}
+.leaflet-popup-content{{font:13px/1.4 system-ui,sans-serif}}
+.leaflet-popup-content .ev{{display:block;margin:.35rem 0 0}}
+li:target{{background:#fff3c4;border-radius:4px;transition:background 2s}}
 footer{{margin-top:2rem;color:#777;font-size:.85rem;font-family:system-ui,sans-serif}}
 </style></head><body>
 <h1>Boston Song Sessions – Upcoming Events</h1>
 <p class="sub">Pub sings, chantey sings and other singing sessions around Boston, listed from the
 <a href="{site}">Boston Song Sessions</a> calendar, {range}.
 Always check the event's own link before you go.</p>
-<div class="controls"><input id="q" type="search" placeholder="Filter (town, venue, chantey…)" autocomplete="off"><span class="count" id="n"></span></div>
+<div class="controls"><input id="q" type="search" placeholder="Filter (town, venue, chantey…)" autocomplete="off"><span class="count" id="n"></span>{mapbutton}</div>
+<div id="mapbox" class="hidden"><div class="views"><button type="button" id="vBoston">Boston area</button>
+<button type="button" id="vAll">Everything</button></div><div id="map"></div><p class="mapnote">One dot per venue; bigger dots have more events.
+Click a dot to see its events. The filter above also filters the map.{unmapped}</p></div>
 {body}
 <footer>
 <p>Generated {now} from the <a href="{site}">Boston Song Sessions</a> public Google Calendar
@@ -279,21 +300,64 @@ for Somerville and Cambridge, or my <a href="https://erich666.github.io/facone/"
 <a href="https://github.com/erich666/boston_song_sessions">https://github.com/erich666/boston_song_sessions</a></p>
 <p>This is a not-for-profit hobby project. The page has no ads, tracking, or analytics, and it collects
 and stores nothing about its visitors, not even in your own browser. (GitHub, which hosts it, keeps
-standard server logs.)</p>
+standard server logs.){mapprivacy}</p>
 </footer>
 <script>
 const q=document.getElementById('q'),n=document.getElementById('n');
 function f(){{const t=q.value.toLowerCase().trim();let c=0;
 document.querySelectorAll('section').forEach(sec=>{{let any=0;
 sec.querySelectorAll('li').forEach(li=>{{const ok=!t||li.dataset.s.includes(t);li.classList.toggle('hidden',!ok);if(ok){{any=1;c++}}}});
-sec.classList.toggle('hidden',!any)}});n.textContent=c+' event'+(c==1?'':'s')}}
-q.addEventListener('input',f);f();
+sec.classList.toggle('hidden',!any)}});n.textContent=c+' event'+(c==1?'':'s');drawMap(true)}}
+q.addEventListener('input',f);
+const P={places};
+let map=null,dots=[];
+function vis(k){{return [...document.querySelectorAll('li[data-p="'+k+'"]:not(.hidden)')]}}
+function h(s){{const d=document.createElement('div');d.textContent=s;return d.innerHTML}}
+function popup(k){{const p=P[k],g=new Map();
+vis(k).forEach(li=>{{const key=li.querySelector('.title').textContent+' · '+li.querySelector('.time').textContent;
+if(!g.has(key))g.set(key,[]);g.get(key).push(li)}});
+let s='<b>'+h(p.name)+'</b>'+(p.approx?' <i>(location approximate)</i>':'');
+g.forEach((lis,key)=>{{s+='<span class="ev">'+h(key)+'<br>'+lis.map(li=>'<a href="#'+li.id+'">'+h(li.dataset.d)+'</a>').join(', ')+'</span>'}});
+return s}}
+function drawMap(fit){{if(!map)return;const pts=[];
+dots.forEach((m,k)=>{{const c=vis(k).length;if(c){{m.setRadius(5+3*Math.sqrt(c));m.addTo(map);pts.push(m.getLatLng())}}else m.remove()}});
+if(fit&&pts.length)map.fitBounds(L.latLngBounds(pts),{{padding:[25,25],maxZoom:14}})}}
+function initMap(){{map=L.map('map');
+L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png',{{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}}).addTo(map);
+dots=P.map((p,k)=>L.circleMarker([p.lat,p.lon],{{color:'#1f4a5a',weight:1.5,fillColor:'#2f7a8f',fillOpacity:.55}}).bindPopup(()=>popup(k)));
+drawMap(true)}}
+function toggleMap(){{const box=document.getElementById('mapbox'),b=document.getElementById('mapbtn');
+const show=box.classList.contains('hidden');box.classList.toggle('hidden',!show);b.textContent=show?'Hide map':'Show map';
+if(!show)return;if(map){{map.invalidateSize();drawMap(true);return}}
+const css=document.createElement('link');css.rel='stylesheet';css.href='leaflet/leaflet.css';
+document.head.appendChild(css);
+const js=document.createElement('script');js.src='leaflet/leaflet.js';
+js.onload=initMap;
+js.onerror=()=>{{document.getElementById('map').textContent='Sorry, the map could not be loaded.'}};document.head.appendChild(js)}}
+document.getElementById('vAll').addEventListener('click',()=>drawMap(true));
+document.getElementById('vBoston').addEventListener('click',()=>{{if(map)map.fitBounds([[42.25,-71.30],[42.56,-70.86]])}});
+const mb=document.getElementById('mapbtn');if(mb)mb.addEventListener('click',toggleMap);
+f();
 </script>
 </body></html>
 """
 
 
-def render(events, start, end):
+def render(events, start, end, coords=None):
+    coords = coords or {}
+    places, place_of, idx = [], {}, {}
+    for ev in events:
+        c = coords.get(ev["location"])
+        if not c:
+            continue
+        key = (round(c["lat"], 4), round(c["lon"], 4))
+        if key not in idx:
+            idx[key] = len(places)
+            places.append({"lat": c["lat"], "lon": c["lon"], "name": ev["location"], "approx": c.get("approx", False)})
+        place_of[id(ev)] = idx[key]
+    unmapped = sorted({ev["location"] or "(no location)" for ev in events if id(ev) not in place_of})
+    counter = iter(range(len(events)))
+
     days = {}
     for ev in events:
         days.setdefault(ev["start"].date(), []).append(ev)
@@ -305,14 +369,20 @@ def render(events, start, end):
             label += f", {d.year}"
         tag = " <span class=wk>today</span>" if d == today else (
             " <span class=wk>tomorrow</span>" if d == today + dt.timedelta(days=1) else "")
-        items = "\n".join(render_event(e) for e in evs)
+        items = "\n".join(render_event(e, next(counter), place_of.get(id(e))) for e in evs)
         sections.append(f'<section><h2 id="d{d:%Y%m%d}">{esc(label)}{tag}</h2>\n<ul>\n{items}\n</ul></section>')
     if not sections:
         sections.append("<p>No events found in this period.</p>")
     last = end - dt.timedelta(days=1)
     rng = f"{start:%B} {start.day} – {last:%B} {last.day}, {last.year}"
     now = dt.datetime.now(TZ)
+    has_map = bool(places)
     return PAGE.format(site=SITE_URL, ics=esc(ICS_URL), range=rng, body="\n".join(sections),
+                       places=json.dumps(places, ensure_ascii=False).replace("</", "<\\/"),
+                       mapbutton='<button id="mapbtn" type="button">Show map</button>' if has_map else "",
+                       unmapped=(" Not on the map: " + esc("; ".join(unmapped)) + ".") if unmapped else "",
+                       mapprivacy=(" If you click “Show map”, your browser then loads the map images from"
+                                   " OpenStreetMap.") if has_map else "",
                        now=f"{now:%Y-%m-%d %H:%M} {now.tzname()}")
 
 
@@ -328,9 +398,11 @@ def main():
     end = start + dt.timedelta(days=args.days)
 
     events = collect(fetch_ics(args.ics), start, end)
+    coords = geocode.locate([e["location"] for e in events])
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render(events, start, end), encoding="utf-8")
+    out.write_text(render(events, start, end, coords), encoding="utf-8")
+    shutil.copytree(HERE / "leaflet", out.parent / "leaflet", dirs_exist_ok=True)
     print(f"{len(events)} events, {start:%Y-%m-%d} to {end - dt.timedelta(days=1):%Y-%m-%d} -> {out}")
 
 

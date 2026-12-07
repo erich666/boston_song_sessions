@@ -30,6 +30,26 @@ open `site/index.html` directly.
 - Events whose status is cancelled are left out; events with "cancel" in the title
   are shown struck through.
 
+## Map
+
+**Show map** opens a map with one dot per venue (bigger dots have more events);
+clicking a dot lists its events, linked to the list below. **Boston area** and
+**Everything** change the view, and the filter box filters the map too. Nothing for
+the map loads until someone clicks Show map; then the map images come from
+OpenStreetMap.
+
+- `geocode.py` turns each location into coordinates with OpenStreetMap's
+  [Nominatim](https://nominatim.org/) and saves them in `geocache.json`, so each place
+  is looked up only once. Locations with no address (no comma, like "Everywhere!") are
+  left off the map, and the note under the map names them.
+- To fix a misplaced dot, edit its `lat`/`lon` in `geocache.json` and add
+  `"manual": true`; to have a place looked up again, delete its entry. New places that
+  first appear in a nightly build are looked up there, but the result isn't saved back,
+  so run `python build.py` locally now and then and commit `geocache.json`.
+- `leaflet/` is a copy of [Leaflet](https://leafletjs.com/) 1.9.4 (BSD 2-Clause
+  license, in `leaflet/LICENSE`), copied into `site/` by the build so the page doesn't
+  depend on another site for the map software.
+
 ## Publishing
 
 `.github/workflows/publish.yml` rebuilds the page every night (and on every push to

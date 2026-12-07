@@ -1,0 +1,154 @@
+{
+ "161 Cushing St, Providence, Rhode Island 02906": {
+  "lat": 41.829653,
+  "lon": -71.400371,
+  "approx": false,
+  "matched": "161 Cushing St, Providence, Rhode Island 02906"
+ },
+ "1912 Massachusetts Ave, Cambridge, MA 02140, USA": {
+  "lat": 42.389257,
+  "lon": -71.119701,
+  "approx": false,
+  "matched": "1912 Massachusetts Ave, Cambridge, MA 02140, USA"
+ },
+ "52 Gore St, Waltham, MA 02453, United States": {
+  "lat": 42.371947,
+  "lon": -71.209902,
+  "approx": false,
+  "matched": "52 Gore St, Waltham, MA 02453, United States"
+ },
+ "54 Greenmanville Avenue, Mystic, CT": {
+  "lat": 41.36023,
+  "lon": -71.96343,
+  "approx": false,
+  "matched": "54 Greenmanville Avenue, Mystic, CT"
+ },
+ "61 Hancock St, Somerville, MA": {
+  "lat": 42.392054,
+  "lon": -71.115396,
+  "approx": false,
+  "matched": "61 Hancock St, Somerville, MA"
+ },
+ "Altamont Fairgrounds, 129 Grand St, Altamont, NY 12009, USA": {
+  "lat": 42.698558,
+  "lon": -74.025934,
+  "approx": false,
+  "matched": "129 Grand St, Altamont, NY 12009, USA"
+ },
+ "Best Western Royal Plaza Hotel & Trade Center, 181 Boston Post Rd W, Marlborough, MA 01752, USA": {
+  "lat": 42.342361,
+  "lon": -71.590656,
+  "approx": false,
+  "matched": "Best Western Royal Plaza Hotel & Trade Center, 181 Boston Post Rd W, Marlborough, MA 01752, USA"
+ },
+ "East Regiment Beer Company, 30 Church St #B1, Salem, MA 01970, USA": {
+  "lat": 42.522639,
+  "lon": -70.895001,
+  "approx": false,
+  "matched": "East Regiment Beer Company, 30 Church St, Salem, MA 01970, USA"
+ },
+ "Essex Village, Essex, CT 06426, USA": {
+  "lat": 41.353432,
+  "lon": -72.390641,
+  "approx": true,
+  "matched": "Essex, CT 06426, USA"
+ },
+ "Everywhere!": null,
+ "First Parish in Waltham, 50 Church St, Waltham, MA 02452, USA": {
+  "lat": 42.377537,
+  "lon": -71.234491,
+  "approx": false,
+  "matched": "50 Church St, Waltham, MA 02452, USA"
+ },
+ "Flatbread Company, 161 Cushing St, Providence, Rhode Island 02906": {
+  "lat": 41.829653,
+  "lon": -71.400371,
+  "approx": false,
+  "matched": "Flatbread Company, 161 Cushing St, Providence, Rhode Island 02906"
+ },
+ "Grendel's Den Restaurant & Bar, 89 Winthrop St, Cambridge, MA 02138, USA": {
+  "lat": 42.372422,
+  "lon": -71.120904,
+  "approx": false,
+  "matched": "89 Winthrop St, Cambridge, MA 02138, USA"
+ },
+ "John W. Weeks Bridge, Cambridge, MA, United States": {
+  "lat": 42.36848,
+  "lon": -71.118139,
+  "approx": false,
+  "matched": "Weeks Footbridge (set by hand)",
+  "manual": true
+ },
+ "Killian Hall, 160 Memorial Dr, Cambridge, MA 02139, USA": {
+  "lat": 42.359182,
+  "lon": -71.088978,
+  "approx": false,
+  "matched": "160 Memorial Dr, Cambridge, MA 02139, USA"
+ },
+ "MIT Museum, Gambrill Center, 314 Main St, Cambridge, MA 02142, USA": {
+  "lat": 42.361975,
+  "lon": -71.086415,
+  "approx": false,
+  "matched": "314 Main St, Cambridge, MA 02142, USA"
+ },
+ "Newton, MA, USA": {
+  "lat": 42.330044,
+  "lon": -71.194862,
+  "approx": true,
+  "matched": "Newton, MA, USA"
+ },
+ "Odd Fellows Hall - Friendship Lodge #20 IOOF, 16 Maple St, Belmont, MA 02478, USA": {
+  "lat": 42.385556,
+  "lon": -71.185456,
+  "approx": false,
+  "matched": "16 Maple St, Belmont, MA 02478, USA"
+ },
+ "Pinewoods Dance Camp, 80 Cornish Field Rd, Plymouth, MA 02360, USA": {
+  "lat": 41.853909,
+  "lon": -70.601596,
+  "approx": false,
+  "matched": "Pinewoods Dance Camp, 80 Cornish Field Rd, Plymouth, MA 02360, USA"
+ },
+ "Portsmouth, NH 03801, USA": {
+  "lat": 43.075131,
+  "lon": -70.760183,
+  "approx": true,
+  "matched": "Portsmouth, NH 03801, USA"
+ },
+ "Rooted Armory Café, 191 Highland Ave #1b, Somerville, MA 02143, USA": {
+  "lat": 42.389661,
+  "lon": -71.105998,
+  "approx": false,
+  "matched": "191 Highland Ave, Somerville, MA 02143, USA"
+ },
+ "Somerville Community Baptist Church, 31 College Ave, Somerville, MA 02144, USA": {
+  "lat": 42.397596,
+  "lon": -71.121317,
+  "approx": false,
+  "matched": "31 College Ave, Somerville, MA 02144, USA"
+ },
+ "Somerville Community Growing Center, 22 Vinal Ave, Somerville, MA": {
+  "lat": 42.383219,
+  "lon": -71.097872,
+  "approx": false,
+  "matched": "22 Vinal Ave, Somerville, MA"
+ },
+ "Somerville Community Growing Center, 22 Vinal Ave, Somerville, MA 02143, USA": {
+  "lat": 42.383219,
+  "lon": -71.097872,
+  "approx": false,
+  "matched": "22 Vinal Ave, Somerville, MA 02143, USA"
+ },
+ "The Port Tavern, 84 State St, Newburyport, MA 01950, USA": {
+  "lat": 42.809241,
+  "lon": -70.870831,
+  "approx": false,
+  "matched": "The Port Tavern, 84 State St, Newburyport, MA 01950, USA"
+ },
+ "Westin Boston Seaport District Hotel Parking (Pilgrim Parking), 425 Summer St, Boston, MA 02210, USA": {
+  "lat": 42.346158,
+  "lon": -71.043305,
+  "approx": false,
+  "matched": "425 Summer St, Boston, MA 02210, USA"
+ }
+}
