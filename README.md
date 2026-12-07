@@ -43,12 +43,25 @@ OpenStreetMap.
   is looked up only once. Locations with no address (no comma, like "Everywhere!") are
   left off the map, and the note under the map names them.
 - To fix a misplaced dot, edit its `lat`/`lon` in `geocache.json` and add
-  `"manual": true`; to have a place looked up again, delete its entry. New places that
-  first appear in a nightly build are looked up there, but the result isn't saved back,
-  so run `python build.py` locally now and then and commit `geocache.json`.
+  `"manual": true`; to have a place looked up again, delete its entry. See
+  [Upkeep](#upkeep-every-month-or-two) for saving new places.
 - `leaflet/` is a copy of [Leaflet](https://leafletjs.com/) 1.9.4 (BSD 2-Clause
   license, in `leaflet/LICENSE`), copied into `site/` by the build so the page doesn't
   depend on another site for the map software.
+
+## Upkeep (every month or two)
+
+When a new venue first shows up, the nightly build looks up its location, but it
+can't save that result back to the repo. So once in a while:
+
+1. `git pull`, then run `python build.py` on your machine.
+2. `git diff geocache.json` shows any venues added since last time. Check each new one:
+   an entry of `null` means it couldn't be found, and `"approx": true` means only the
+   town was found. Open `site/index.html`, click **Show map**, and check that the
+   new dots are where they belong; fix any that aren't (see [Map](#map)).
+3. Commit and push `geocache.json`.
+
+This keeps the saved locations current and lets you check where new venues landed.
 
 ## Publishing
 
