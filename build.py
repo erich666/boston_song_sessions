@@ -277,6 +277,9 @@ This is an unofficial list; the calendar's maintainers are the source of truth.<
 for Somerville and Cambridge, or my <a href="https://erich666.github.io/facone/">Folk Arts Center calendar page</a>.</p>
 <p>Source code and documentation at:
 <a href="https://github.com/erich666/boston_song_sessions">https://github.com/erich666/boston_song_sessions</a></p>
+<p>This is a not-for-profit hobby project. The page has no ads, tracking, or analytics, and it collects
+and stores nothing about its visitors, not even in your own browser. (GitHub, which hosts it, keeps
+standard server logs.)</p>
 </footer>
 <script>
 const q=document.getElementById('q'),n=document.getElementById('n');
