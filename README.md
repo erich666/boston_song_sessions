@@ -36,7 +36,11 @@ open `site/index.html` directly.
 `main`) and publishes it with GitHub Pages. `site/` is not kept in git. To rebuild by
 hand, use **Run workflow** on the Actions tab.
 
-GitHub turns off scheduled workflows in a repository with no commits for 60 days; if
-the page stops updating, re-enable the workflow on the Actions tab.
+GitHub turns off scheduled workflows in a repository with no commits for 60 days. To
+prevent that, each run ends with a small `keepalive` job that re-enables the workflow,
+which restarts the 60-day count without any dummy commits. If the page ever stops
+updating anyway (check the "Generated" date in its footer), open the Actions tab,
+select **Build and publish event list**, click **Enable workflow** if GitHub shows that
+button, then **Run workflow**.
 
 This is an unofficial list; the calendar's maintainers are the source of truth.

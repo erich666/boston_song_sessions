@@ -44,3 +44,15 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # GitHub turns off scheduled workflows after 60 days without a commit.
+  # Re-enabling this workflow on each run restarts that count, with no dummy commits.
+  keepalive:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Keep the nightly schedule switched on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable publish.yml --repo "$GITHUB_REPOSITORY"
