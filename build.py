@@ -273,6 +273,10 @@ Always check the event's own link before you go.</p>
 <p>Generated {now} from the <a href="{site}">Boston Song Sessions</a> public Google Calendar
 (<a href="{ics}">iCal feed</a> — add it to your own calendar app to subscribe).
 This is an unofficial list; the calendar's maintainers are the source of truth.</p>
+<p>You might also be interested in my <a href="https://erich666.github.io/folkstuff/">folk &amp; trad music calendar</a>
+for Somerville and Cambridge, or my <a href="https://erich666.github.io/facone/">Folk Arts Center calendar page</a>.</p>
+<p>Source code and documentation at:
+<a href="https://github.com/erich666/boston_song_sessions">https://github.com/erich666/boston_song_sessions</a></p>
 </footer>
 <script>
 const q=document.getElementById('q'),n=document.getElementById('n');
