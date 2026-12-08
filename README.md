@@ -65,8 +65,11 @@ This keeps the saved locations current and lets you check where new venues lande
 
 ## Publishing
 
-`.github/workflows/publish.yml` rebuilds the page every night (and on every push to
-`main`) and publishes it with GitHub Pages. `site/` is not kept in git. To rebuild by
+`.github/workflows/publish.yml` rebuilds the page daily at about 4–5am Boston time, and
+again at about 10–11am since GitHub sometimes delays or skips scheduled runs (and on
+every push to `main`), and publishes it with GitHub Pages. The page itself marks
+"today" and hides days already past using the visitor's clock (in Boston time), so it
+stays right even if a day's rebuild runs late. `site/` is not kept in git. To rebuild by
 hand, use **Run workflow** on the Actions tab.
 
 GitHub turns off scheduled workflows in a repository with no commits for 60 days. To

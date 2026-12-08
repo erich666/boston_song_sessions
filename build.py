@@ -303,10 +303,21 @@ and stores nothing about its visitors, not even in your own browser. (GitHub, wh
 standard server logs.){mapprivacy}</p>
 </footer>
 <script>
+// The page is rebuilt early each morning, but GitHub sometimes runs that late or skips it.
+// So the browser works out today's date in Boston itself: earlier days are hidden, and
+// "today" and "tomorrow" go on the right days, whenever the page was built.
+const todayISO=new Intl.DateTimeFormat('en-CA',{{timeZone:'America/New_York'}}).format(new Date());
+const tomISO=new Date(Date.parse(todayISO+'T12:00:00Z')+864e5).toISOString().slice(0,10);
+document.querySelectorAll('section[data-date]').forEach(s=>{{
+  s.querySelectorAll('.wk').forEach(x=>x.remove());const d=s.dataset.date,h2=s.querySelector('h2');
+  if(d<todayISO)s.classList.add('past');
+  else if(d===todayISO)h2.insertAdjacentHTML('beforeend',' <span class=wk>today</span>');
+  else if(d===tomISO)h2.insertAdjacentHTML('beforeend',' <span class=wk>tomorrow</span>');
+}});
 const q=document.getElementById('q'),n=document.getElementById('n');
 function f(){{const t=q.value.toLowerCase().trim();let c=0;
-document.querySelectorAll('section').forEach(sec=>{{let any=0;
-sec.querySelectorAll('li').forEach(li=>{{const ok=!t||li.dataset.s.includes(t);li.classList.toggle('hidden',!ok);if(ok){{any=1;c++}}}});
+document.querySelectorAll('section').forEach(sec=>{{let any=0;const past=sec.classList.contains('past');
+sec.querySelectorAll('li').forEach(li=>{{const ok=!past&&(!t||li.dataset.s.includes(t));li.classList.toggle('hidden',!ok);if(ok){{any=1;c++}}}});
 sec.classList.toggle('hidden',!any)}});n.textContent=c+' event'+(c==1?'':'s');drawMap(true)}}
 q.addEventListener('input',f);
 const P={places};
@@ -367,10 +378,11 @@ def render(events, start, end, coords=None):
         label = d.strftime("%A, %B ") + str(d.day)
         if d.year != today.year:
             label += f", {d.year}"
+        # the page's script redoes these labels with the visitor's date
         tag = " <span class=wk>today</span>" if d == today else (
             " <span class=wk>tomorrow</span>" if d == today + dt.timedelta(days=1) else "")
         items = "\n".join(render_event(e, next(counter), place_of.get(id(e))) for e in evs)
-        sections.append(f'<section><h2 id="d{d:%Y%m%d}">{esc(label)}{tag}</h2>\n<ul>\n{items}\n</ul></section>')
+        sections.append(f'<section data-date="{d.isoformat()}"><h2 id="d{d:%Y%m%d}">{esc(label)}{tag}</h2>\n<ul>\n{items}\n</ul></section>')
     if not sections:
         sections.append("<p>No events found in this period.</p>")
     last = end - dt.timedelta(days=1)
