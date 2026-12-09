@@ -236,6 +236,9 @@ PAGE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Boston Song Sessions – Upcoming Events</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 body{{font:16px/1.45 Georgia,'Times New Roman',serif;max-width:52rem;margin:0 auto;padding:1rem 1.25rem 3rem;color:#222;background:#fdfbf6}}
 h1{{font-size:1.7rem;margin:.5rem 0 .2rem;color:#1f4a5a}}
@@ -415,6 +418,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render(events, start, end, coords), encoding="utf-8")
     shutil.copytree(HERE / "leaflet", out.parent / "leaflet", dirs_exist_ok=True)
+    shutil.copytree(HERE / "icons", out.parent, dirs_exist_ok=True)   # tab and home-screen icons
     print(f"{len(events)} events, {start:%Y-%m-%d} to {end - dt.timedelta(days=1):%Y-%m-%d} -> {out}")
 
 

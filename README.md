@@ -49,6 +49,13 @@ OpenStreetMap.
   license, in `leaflet/LICENSE`), copied into `site/` by the build so the page doesn't
   depend on another site for the map software.
 
+## Icons
+
+`icons/favicon.svg` is the tab icon, a frothy mug of ale, drawn by hand in SVG.
+`favicon.ico` (16, 32 and 48 pixels, for older browsers) and `apple-touch-icon.png`
+(180 pixels, for phone home screens) were made from it with Inkscape and Pillow. The
+build copies all three into `site/`. If you change the SVG, remake the other two.
+
 ## Upkeep (every month or two)
 
 When a new venue first shows up, the nightly build looks up its location, but it
